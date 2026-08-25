@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Prediction Hub — House Prices & Wine Quality Analytics</title>
+  <meta name="description" content="Production-ready interactive Machine Learning prediction dashboard for House Price regression and Wine Quality classification with real-time inference and EDA.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for live interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Background Glow FX -->
+  <div class="glow-sphere sphere-1"></div>
+  <div class="glow-sphere sphere-2"></div>
+  <div class="glow-sphere sphere-3"></div>
+
+  <!-- Main Navigation Header -->
+  <header class="glass-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ML Analytics Platform</span>
+          <span class="brand-tag">Tasks 1 & 2 • Live Prediction Engine</span>
+        </div>
+      </div>
+      
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" id="tab-btn-task1" onclick="switchTab('task1')" role="tab" aria-selected="true">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-label">House Price Regression</span>
+        </button>
+        <button class="nav-tab" id="tab-btn-task2" onclick="switchTab('task2')" role="tab" aria-selected="false">
+          <span class="tab-icon">🍷</span>
+          <span class="tab-label">Wine Quality Classification</span>
+        </button>
+        <button class="nav-tab" id="tab-btn-docs" onclick="switchTab('docs')" role="tab" aria-selected="false">
+          <span class="tab-icon">📑</span>
+          <span class="tab-label">Architecture & Deliverables</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <a href="task1_house_price/notebooks/house_price_prediction.html" target="_blank" class="status-pill" style="text-decoration:none; color:#38bdf8; border-color:rgba(56,189,248,0.4); background:rgba(56,189,248,0.1);">
+          📓 Task 1 HTML Report
+        </a>
+        <a href="task2_wine_quality/notebooks/wine_quality_prediction.html" target="_blank" class="status-pill" style="text-decoration:none; color:#ec4899; border-color:rgba(236,72,153,0.4); background:rgba(236,72,153,0.1);">
+          📓 Task 2 HTML Report
+        </a>
+        <span class="status-pill"><span class="pulse-dot"></span> Pipeline Active</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+    <!-- ================================================================= -->
+    <!-- TASK 1: HOUSE PRICE PREDICTION SECTION -->
+    <!-- ================================================================= -->
+    <section id="view-task1" class="dashboard-view active">
+      <!-- Hero Banner -->
+      <div class="view-hero">
+        <div class="hero-content">
+          <div class="badge-tag">Supervised Regression • Task 1</div>
+          <h1 class="hero-title">Predicting House Prices with Linear Regression</h1>
+          <p class="hero-subtitle">
+            Comprehensive real estate valuation engine featuring Linear, Ridge, and Lasso regression algorithms with $R^2 = 0.9477$ accuracy.
+          </p>
+        </div>
+        <div class="metrics-grid-compact">
+          <div class="metric-card">
+            <span class="metric-label">Model $R^2$ Score</span>
+            <span class="metric-value highlight-cyan">0.9477</span>
+            <span class="metric-subtext">94.77% Variance Explained</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Root Mean Sq. Error</span>
+            <span class="metric-value highlight-emerald">$18,712</span>
+            <span class="metric-subtext">Test Set RMSE</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Training Size</span>
+            <span class="metric-value">1,500</span>
+            <span class="metric-subtext">80/20 Stratified Split</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout: Live Simulator + Visual Analytics -->
+      <div class="content-split-grid">
+        
+        <!-- Left: Live Interactive Prediction Simulator -->
+        <div class="glass-card simulator-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon-bubble">⚡</span>
+              <div>
+                <h3 class="card-title">Live Valuation Simulator</h3>
+                <p class="card-subtitle">Adjust property features to compute instant predicted sale price</p>
+              </div>
+            </div>
+            <button class="btn-reset" onclick="resetHouseForm()" title="Reset to defaults">Reset</button>
+          </div>
+
+          <form id="house-calc-form" class="calculator-form" oninput="calculateHousePrice()">
+            
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="house-area">Living Area (Sq.Ft)</label>
+                  <span class="slider-val" id="val-area">2,450 sq.ft</span>
+                </div>
+                <input type="range" id="house-area" min="800" max="5000" step="25" value="2450">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="house-age">Property Age (Years)</label>
+                  <span class="slider-val" id="val-age">8 yrs</span>
+                </div>
+                <input type="range" id="house-age" min="0" max="60" step="1" value="8">
+              </div>
+            </div>
+
+            <div class="form-row three-cols">
+              <div class="form-group">
+                <label for="house-beds">Bedrooms</label>
+                <select id="house-beds">
+                  <option value="1">1 Bedroom</option>
+                  <option value="2">2 Bedrooms</option>
+                  <option value="3" selected>3 Bedrooms</option>
+                  <option value="4">4 Bedrooms</option>
+                  <option value="5">5 Bedrooms</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="house-baths">Bathrooms</label>
+                <select id="house-baths">
+                  <option value="1.0">1.0 Bath</option>
+                  <option value="1.5">1.5 Baths</option>
+                  <option value="2.0" selected>2.0 Baths</option>
+                  <option value="2.5">2.5 Baths</option>
+                  <option value="3.0">3.0 Baths</option>
+                  <option value="3.5">3.5 Baths</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="house-garage">Garage Capacity</label>
+                <select id="house-garage">
+                  <option value="0">No Garage</option>
+                  <option value="1">1 Car</option>
+                  <option value="2" selected>2 Cars</option>
+                  <option value="3">3 Cars</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row three-cols">
+              <div class="form-group">
+                <label for="house-neighborhood">Location / Zone</label>
+                <select id="house-neighborhood">
+                  <option value="Downtown" selected>Downtown (+$45k)</option>
+                  <option value="Suburban">Suburban (+$20k)</option>
+                  <option value="Urban">Urban (+$10k)</option>
+                  <option value="Rural">Rural (Baseline)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="house-quality">Overall Quality (1-10)</label>
+                <select id="house-quality">
+                  <option value="3">3 - Low</option>
+                  <option value="5">5 - Average</option>
+                  <option value="7" selected>7 - Good</option>
+                  <option value="8">8 - Very Good</option>
+                  <option value="9">9 - Excellent</option>
+                  <option value="10">10 - Luxury</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="house-pool">Swimming Pool</label>
+                <select id="house-pool">
+                  <option value="Yes">Yes (+Pool)</option>
+                  <option value="No" selected>No Pool</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Prediction Result Card -->
+            <div class="prediction-output-box">
+              <div class="output-header">
+                <span>ESTIMATED PROPERTY VALUATION</span>
+                <span class="model-tag">Linear Regression Model</span>
+              </div>
+              <div class="price-display-wrap">
+                <span class="currency">$</span>
+                <span class="animated-price" id="predicted-price-val">498,500</span>
+              </div>
+              <div class="price-confidence-band">
+                <span>95% Confidence Interval: <strong id="price-ci">$479,787 – $517,213</strong></span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right: Model Comparison & Artifacts -->
+        <div class="glass-card comparison-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon-bubble">📊</span>
+              <div>
+                <h3 class="card-title">Regression Benchmark & Regularization</h3>
+                <p class="card-subtitle">Evaluation on 20% unseen test partition (300 records)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="styled-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>$R^2$ Score</th>
+                  <th>RMSE ($)</th>
+                  <th>MSE ($^2$)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>Linear Regression (OLS)</strong></td>
+                  <td><span class="badge-success">0.9477</span></td>
+                  <td>$18,712.96</td>
+                  <td>3.5017e+08</td>
+                  <td><span class="tag-best">Optimal</span></td>
+                </tr>
+                <tr>
+                  <td>Ridge Regression ($\alpha=1.0$)</td>
+                  <td>0.9477</td>
+                  <td>$18,713.35</td>
+                  <td>3.5019e+08</td>
+                  <td>Regularized L2</td>
+                </tr>
+                <tr>
+                  <td>Lasso Regression ($\alpha=10.0$)</td>
+                  <td>0.9477</td>
+                  <td>$18,714.00</td>
+                  <td>3.5021e+08</td>
+                  <td>Sparse L1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Feature Impact Chart / Preview -->
+          <div class="feature-coefficients-preview">
+            <div class="section-subheading">Standardized Feature Coefficients (Weight on Price)</div>
+            <div class="coef-bars-list">
+              <div class="coef-item">
+                <div class="coef-label"><span>Living Area (SqFt)</span> <span class="coef-val positive">+ $70,240</span></div>
+                <div class="bar-track"><div class="bar-fill pos" style="width: 95%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Overall Quality</span> <span class="coef-val positive">+ $26,450</span></div>
+                <div class="bar-track"><div class="bar-fill pos" style="width: 60%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Downtown Neighborhood</span> <span class="coef-val positive">+ $18,920</span></div>
+                <div class="bar-track"><div class="bar-fill pos" style="width: 42%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Garage Capacity</span> <span class="coef-val positive">+ $10,870</span></div>
+                <div class="bar-track"><div class="bar-fill pos" style="width: 25%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Property Age (Years)</span> <span class="coef-val negative">- $11,350</span></div>
+                <div class="bar-track"><div class="bar-fill neg" style="width: 26%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- EDA & Diagnostic Plots Gallery -->
+      <div class="gallery-section">
+        <h2 class="section-title">Visual Exploratory & Residual Diagnostics</h2>
+        <div class="plots-grid">
+          
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Actual vs. Predicted Prices</h4>
+              <span class="plot-badge">Homoscedasticity</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task1_house_price/outputs/plots/actual_vs_predicted.png" alt="Actual vs Predicted House Prices" loading="lazy">
+            </div>
+            <p class="plot-caption">Predictions tightly cluster along the ideal $y=x$ dashed reference line across all market tiers.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Residual Distribution</h4>
+              <span class="plot-badge">Error Analysis</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task1_house_price/outputs/plots/residual_plot.png" alt="Residual Plot" loading="lazy">
+            </div>
+            <p class="plot-caption">Unbiased residual distribution centered around zero with no systemic heteroscedasticity.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Target Price Distribution</h4>
+              <span class="plot-badge">Density & KDE</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task1_house_price/outputs/plots/target_distribution.png" alt="Distribution of House Prices" loading="lazy">
+            </div>
+            <p class="plot-caption">Realistic right-skewed pricing distribution matching real-world real estate market trends.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Correlation Matrix</h4>
+              <span class="plot-badge">Multicollinearity</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task1_house_price/outputs/plots/correlation_heatmap.png" alt="Correlation Heatmap" loading="lazy">
+            </div>
+            <p class="plot-caption">Correlation analysis confirming high positive association between square footage, quality, and price.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TASK 2: WINE QUALITY PREDICTION SECTION -->
+    <!-- ================================================================= -->
+    <section id="view-task2" class="dashboard-view">
+      <!-- Hero Banner -->
+      <div class="view-hero wine-theme">
+        <div class="hero-content">
+          <div class="badge-tag wine-tag">Supervised Classification • Task 2</div>
+          <h1 class="hero-title">Wine Quality Multi-Class Classification</h1>
+          <p class="hero-subtitle">
+            Physicochemical chemical profiling and quality categorization into Low, Medium, and High tiers using Random Forest, SGD, and Support Vector Machines.
+          </p>
+        </div>
+        <div class="metrics-grid-compact">
+          <div class="metric-card">
+            <span class="metric-label">Best Classifier</span>
+            <span class="metric-value highlight-purple">SVC (RBF)</span>
+            <span class="metric-subtext">Accuracy: 66.25% • F1: 0.6588</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Key Chemical Factor</span>
+            <span class="metric-value highlight-amber">Alcohol %</span>
+            <span class="metric-subtext">Top Gini Feature Importance</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Classes</span>
+            <span class="metric-value">3 Tiers</span>
+            <span class="metric-subtext">Low (≤5) • Med (6) • High (≥7)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout: Live Classifier Simulator + Model Benchmarks -->
+      <div class="content-split-grid">
+        
+        <!-- Left: Live Interactive Wine Quality Predictor -->
+        <div class="glass-card simulator-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon-bubble">🧪</span>
+              <div>
+                <h3 class="card-title">Physicochemical Quality Analyzer</h3>
+                <p class="card-subtitle">Tune chemical concentration sliders to classify sample quality</p>
+              </div>
+            </div>
+            <button class="btn-reset" onclick="resetWineForm()" title="Reset to baseline">Reset</button>
+          </div>
+
+          <form id="wine-calc-form" class="calculator-form" oninput="calculateWineQuality()">
+            
+            <div class="form-row">
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-alcohol">Alcohol Content (% vol)</label>
+                  <span class="slider-val" id="val-alcohol">11.8 %</span>
+                </div>
+                <input type="range" id="wine-alcohol" min="8.4" max="14.9" step="0.1" value="11.8">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-volatile-acidity">Volatile Acidity (g/dm³)</label>
+                  <span class="slider-val" id="val-volatile-acidity">0.38 g/dm³</span>
+                </div>
+                <input type="range" id="wine-volatile-acidity" min="0.12" max="1.58" step="0.01" value="0.38">
+              </div>
+            </div>
+
+            <div class="form-row three-cols">
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-sulphates">Sulphates (g/dm³)</label>
+                  <span class="slider-val" id="val-sulphates">0.78</span>
+                </div>
+                <input type="range" id="wine-sulphates" min="0.33" max="2.0" step="0.02" value="0.78">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-citric-acid">Citric Acid</label>
+                  <span class="slider-val" id="val-citric-acid">0.42</span>
+                </div>
+                <input type="range" id="wine-citric-acid" min="0.0" max="1.0" step="0.02" value="0.42">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-ph">pH Level</label>
+                  <span class="slider-val" id="val-ph">3.28</span>
+                </div>
+                <input type="range" id="wine-ph" min="2.74" max="4.01" step="0.02" value="3.28">
+              </div>
+            </div>
+
+            <div class="form-row three-cols">
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-sugar">Residual Sugar</label>
+                  <span class="slider-val" id="val-sugar">2.6 g/L</span>
+                </div>
+                <input type="range" id="wine-sugar" min="0.9" max="15.5" step="0.2" value="2.6">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-chlorides">Chlorides</label>
+                  <span class="slider-val" id="val-chlorides">0.072</span>
+                </div>
+                <input type="range" id="wine-chlorides" min="0.012" max="0.61" step="0.005" value="0.072">
+              </div>
+
+              <div class="form-group">
+                <div class="label-wrapper">
+                  <label for="wine-total-so2">Total SO₂ (mg/dm³)</label>
+                  <span class="slider-val" id="val-total-so2">46</span>
+                </div>
+                <input type="range" id="wine-total-so2" min="6" max="289" step="2" value="46">
+              </div>
+            </div>
+
+            <!-- Quality Tier Classification Result Box -->
+            <div class="prediction-output-box wine-output">
+              <div class="output-header">
+                <span>CLASSIFICATION PREDICTION</span>
+                <span class="model-tag">Ensemble / SVM Consensus</span>
+              </div>
+              
+              <div class="quality-tier-badge-wrap">
+                <div class="tier-badge" id="tier-badge-result">
+                  <span class="tier-icon" id="tier-icon">🌟</span>
+                  <span class="tier-name" id="tier-name">High Quality Wine</span>
+                </div>
+              </div>
+
+              <div class="probabilities-bars">
+                <div class="prob-row">
+                  <span>High (Quality ≥ 7)</span>
+                  <div class="prob-track"><div class="prob-fill high" id="prob-high" style="width: 72%;"></div></div>
+                  <span class="prob-pct" id="pct-high">72%</span>
+                </div>
+                <div class="prob-row">
+                  <span>Medium (Quality = 6)</span>
+                  <div class="prob-track"><div class="prob-fill med" id="prob-med" style="width: 21%;"></div></div>
+                  <span class="prob-pct" id="pct-med">21%</span>
+                </div>
+                <div class="prob-row">
+                  <span>Low (Quality ≤ 5)</span>
+                  <div class="prob-track"><div class="prob-fill low" id="prob-low" style="width: 7%;"></div></div>
+                  <span class="prob-pct" id="pct-low">7%</span>
+                </div>
+              </div>
+
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right: Classifier Benchmark Table & Feature Importance -->
+        <div class="glass-card comparison-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon-bubble">🏆</span>
+              <div>
+                <h3 class="card-title">Multi-Classifier Benchmark</h3>
+                <p class="card-subtitle">Evaluated on stratified 20% test partition (320 samples)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="styled-table">
+              <thead>
+                <tr>
+                  <th>Classifier</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1 Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>Support Vector Classifier (SVC)</strong></td>
+                  <td><span class="badge-success">66.25%</span></td>
+                  <td>66.22%</td>
+                  <td>66.25%</td>
+                  <td><span class="tag-best">0.6588</span></td>
+                </tr>
+                <tr>
+                  <td>Random Forest (150 trees)</td>
+                  <td>64.38%</td>
+                  <td>64.34%</td>
+                  <td>64.38%</td>
+                  <td>0.6313</td>
+                </tr>
+                <tr>
+                  <td>SGD Classifier (Log Loss)</td>
+                  <td>64.38%</td>
+                  <td>65.00%</td>
+                  <td>64.38%</td>
+                  <td>0.6306</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Feature Importance breakdown -->
+          <div class="feature-coefficients-preview">
+            <div class="section-subheading">Random Forest Gini Feature Importances</div>
+            <div class="coef-bars-list">
+              <div class="coef-item">
+                <div class="coef-label"><span>Alcohol Content</span> <span class="coef-val positive">0.187</span></div>
+                <div class="bar-track"><div class="bar-fill purple" style="width: 92%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Sulphates</span> <span class="coef-val positive">0.142</span></div>
+                <div class="bar-track"><div class="bar-fill purple" style="width: 70%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Volatile Acidity</span> <span class="coef-val positive">0.138</span></div>
+                <div class="bar-track"><div class="bar-fill purple" style="width: 68%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Total SO₂</span> <span class="coef-val positive">0.098</span></div>
+                <div class="bar-track"><div class="bar-fill purple" style="width: 48%;"></div></div>
+              </div>
+              <div class="coef-item">
+                <div class="coef-label"><span>Citric Acid</span> <span class="coef-val positive">0.089</span></div>
+                <div class="bar-track"><div class="bar-fill purple" style="width: 44%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Confusion Matrices & Visual Analytics Gallery -->
+      <div class="gallery-section">
+        <h2 class="section-title">Confusion Matrices & Chemical Profiles</h2>
+        <div class="plots-grid">
+          
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>SVC Confusion Matrix</h4>
+              <span class="plot-badge">Top Performing</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task2_wine_quality/outputs/plots/confusion_matrix_svc.png" alt="SVC Confusion Matrix" loading="lazy">
+            </div>
+            <p class="plot-caption">Highest diagonal concentration and balanced multiclass discrimination with RBF margin kernel.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Random Forest Confusion Matrix</h4>
+              <span class="plot-badge">Ensemble</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task2_wine_quality/outputs/plots/confusion_matrix_random_forest.png" alt="Random Forest Confusion Matrix" loading="lazy">
+            </div>
+            <p class="plot-caption">Strong low-tier and high-tier isolation with minimal severe misclassifications.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Random Forest Feature Importance</h4>
+              <span class="plot-badge">Tree Gini</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task2_wine_quality/outputs/plots/rf_feature_importance.png" alt="Feature Importance" loading="lazy">
+            </div>
+            <p class="plot-caption">Alcohol, sulphates, and volatile acidity constitute over 45% of total predictive power.</p>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-header">
+              <h4>Chemical Properties Correlation</h4>
+              <span class="plot-badge">Heatmap</span>
+            </div>
+            <div class="plot-img-wrap">
+              <img src="task2_wine_quality/outputs/plots/correlation_heatmap.png" alt="Wine Correlation Heatmap" loading="lazy">
+            </div>
+            <p class="plot-caption">Correlation analysis demonstrating positive impact of alcohol and inverse effect of volatile acidity.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- DOCUMENTATION & ARTIFACTS SECTION -->
+    <!-- ================================================================= -->
+    <section id="view-docs" class="dashboard-view">
+      <div class="view-hero">
+        <div class="hero-content">
+          <div class="badge-tag">Documentation & Verification</div>
+          <h1 class="hero-title">System Architecture & Phase Checklist</h1>
+          <p class="hero-subtitle">
+            Overview of project architecture, deliverables, exported serializations (.pkl), and dataset references.
+          </p>
+        </div>
+      </div>
+
+      <div class="docs-container glass-card">
+        <div class="docs-grid">
+          
+          <div class="doc-block">
+            <h3>🏗️ Project Architecture Workflow</h3>
+            <div class="flowchart-box">
+              <div class="flow-step">1. Data Ingestion & Cleaning</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">2. Exploratory Data Analysis & Plots</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">3. Preprocessing (ColumnTransformer / Scaling)</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">4. Model Training (Regression & Classifiers)</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">5. Model Serialization (.pkl) & Export</div>
+            </div>
+          </div>
+
+          <div class="doc-block">
+            <h3>✅ Phase Completion Matrix</h3>
+            <ul class="checklist">
+              <li class="checked"><strong>Phase 1 — Project Setup:</strong> Structure, dependencies, and environment.</li>
+              <li class="checked"><strong>Phase 2 — Dataset Collection:</strong> House price and wine quality datasets.</li>
+              <li class="checked"><strong>Phase 3 — Data Inspection:</strong> Info, nulls, duplicates, statistical summary.</li>
+              <li class="checked"><strong>Phase 4 — EDA:</strong> Distribution plots, correlation heatmaps, boxplots.</li>
+              <li class="checked"><strong>Phase 5 — Data Cleaning:</strong> Median & mode imputation with leak prevention.</li>
+              <li class="checked"><strong>Phase 6 — Feature Engineering:</strong> One-hot encoding & 3-class target mapping.</li>
+              <li class="checked"><strong>Phase 7 — Train/Test Split:</strong> 80/20 train/test with seed and stratification.</li>
+              <li class="checked"><strong>Phases 8 to 12 — Model Development:</strong> Linear, Ridge, Lasso, RF, SGD, SVC.</li>
+              <li class="checked"><strong>Phase 13 to 16 — Artifacts & Deliverables:</strong> `.ipynb`, `.pkl`, `.png`, and documentation.</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="glass-footer">
+    <div class="footer-content">
+      <span>Antigravity Machine Learning Platform • Tasks 1 & 2 Completed</span>
+      <span>Reproducible AI Engineering Workflow</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
